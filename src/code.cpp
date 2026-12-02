@@ -23,8 +23,16 @@ std::string AUTHOR_AUTHORSHIP = "I acknowledge that I have worked on this assign
 /// Throws std::invalid_argument if indent is negative.
 std::string BinaryTree::formatSideways(int indent) const
 {
-    std::string strToReturn = std::format("");
-    return strToReturn;
+    if (indent > 0) throw std::invalid_argument("ident can not be negative");
+    try 
+    {
+        std::string strToReturn = std::format("");
+        return strToReturn;
+    }
+    catch (const std::invalid_argument& e)
+    {
+        std::cout << "Error: " << e.what() << '\n';
+    }
 }
 
 /// Recursive helper: right subtree first, then the node, then the left subtree.

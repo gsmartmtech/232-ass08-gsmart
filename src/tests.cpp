@@ -33,7 +33,10 @@ void test_format_empty_tree_is_empty_string(void)
 /// Verify formatSideways() returns "--> 42\n".
 void test_format_sideways_single_node(void)
 {
-    TEST_ASSERT_TRUE_MESSAGE(0, "TODO: Implement this test");
+    BinaryTree* tree = new BinaryTree;
+    tree->setRoot(42);
+    std::string sideR = tree->formatSideways();
+    TEST_ASSERT_EQUAL_STRING("--> 42\n", sideR.c_str());
 }
 
 /// Build the sample tree.
