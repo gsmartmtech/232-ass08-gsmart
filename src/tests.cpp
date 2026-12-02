@@ -20,7 +20,13 @@
 /// Verify that formatSideways(), formatLevelOrder() and formatDfs() all return "".
 void test_format_empty_tree_is_empty_string(void)
 {
-    TEST_ASSERT_TRUE_MESSAGE(0, "TODO: Implement this test");
+    BinaryTree* tree = new BinaryTree;
+    std::string sideR = tree->formatSideways();
+    std::string orderR = tree->formatLevelOrder();
+    std::string dfR = tree->formatDfs();
+    TEST_ASSERT_EQUAL_STRING("", sideR.c_str());
+    TEST_ASSERT_EQUAL_STRING("", orderR.c_str());
+    TEST_ASSERT_EQUAL_STRING("", dfR.c_str());
 }
 
 /// A tree with ONLY the root 42.
