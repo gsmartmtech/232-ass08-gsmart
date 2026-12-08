@@ -30,7 +30,6 @@ std::string BinaryTree::formatSideways(int indent) const
     std::string resultStr = "";
     this->sidewaysFrom(this->getRoot(), 0, indent, resultStr);
 
-    //std::string strToReturn = std::format("");
     return resultStr;
 }
 
@@ -45,8 +44,6 @@ void BinaryTree::sidewaysFrom(const TreeNode *node, int depth, int indent, std::
     sidewaysFrom(node->getRight(), depth+1, indent, out);
     
     out += std::format("{}--> {}\n", std::string(depth*indent, ' '), std::to_string(node->getValue()));
-    out.append("->");
-    out.append("\n");
 
     sidewaysFrom(node->getLeft(), depth+1, indent, out);
 }
@@ -58,8 +55,40 @@ void BinaryTree::sidewaysFrom(const TreeNode *node, int depth, int indent, std::
 ///            push its left and right child (when they exist); then append the line and '\n'.
 std::string BinaryTree::formatLevelOrder() const
 {
-    // TODO: implement
-    return "";
+    std::string line = "";
+    if (this->empty() != true)
+    {
+        std::queue<const TreeNode*> q;
+        q.push(this->getRoot());
+        while (!q.empty())
+        {
+            int levelSize = q.size();
+            for (int i = 0; i < levelSize; i++)
+            {
+                int result = q.front()->value;
+                const TreeNode* node = q.front();
+                q.pop();
+                line.append(std::to_string(result));
+                if (node->getLeft() != nullptr)
+                {
+                    q.push(node->getLeft());
+                }
+                if (node->getRight() != nullptr)
+                {
+                    q.push(node->getRight());
+                }
+                if (levelSize > 1 && i != levelSize - 1)
+                {
+                    line.append(" ");
+                }
+                else
+                {
+                    line.append("\n");   
+                }
+            }
+        }
+    }
+    return line;
 }
 
 /// Preorder in ONE line, values separated by ONE space. Use std::stack<const TreeNode *>.
@@ -67,8 +96,33 @@ std::string BinaryTree::formatLevelOrder() const
 /// value, push the RIGHT child, then push the LEFT child (LIFO: the left one comes out first).
 std::string BinaryTree::formatDfs() const
 {
-    // TODO: implement
-    return "";
+    std::string line = "";
+    if (this->empty() != true)
+    {
+        std::stack<const TreeNode*> s;
+        s.push(this->getRoot());
+        while (!s.empty())
+        {
+            int result = s.top()->value;
+            const TreeNode* node = s.top();
+            s.pop();
+            line.append(std::to_string(result));
+            if (node->getRight() != nullptr)
+            {
+                s.push(node->getRight());
+            }
+            if (node->getLeft() != nullptr)
+            {
+                s.push(node->getLeft());
+            }
+            if (!s.empty())
+            {
+                line.append(" ");
+            }
+        }
+        line.append("\n");
+    }
+    return line;
 }
 // ===== END PART 1 (do not remove this marker) =====
 

@@ -20,23 +20,23 @@
 /// Verify that formatSideways(), formatLevelOrder() and formatDfs() all return "".
 void test_format_empty_tree_is_empty_string(void)
 {
-    // BinaryTree* tree = new BinaryTree;
-    // std::string sideR = tree->formatSideways();
-    // std::string orderR = tree->formatLevelOrder();
-    // std::string dfR = tree->formatDfs();
-    // TEST_ASSERT_EQUAL_STRING("", sideR.c_str());
-    // TEST_ASSERT_EQUAL_STRING("", orderR.c_str());
-    // TEST_ASSERT_EQUAL_STRING("", dfR.c_str());
+    BinaryTree* tree = new BinaryTree;
+    std::string sideR = tree->formatSideways();
+    std::string orderR = tree->formatLevelOrder();
+    std::string dfR = tree->formatDfs();
+    TEST_ASSERT_EQUAL_STRING("", sideR.c_str());
+    TEST_ASSERT_EQUAL_STRING("", orderR.c_str());
+    TEST_ASSERT_EQUAL_STRING("", dfR.c_str());
 }
 
 /// A tree with ONLY the root 42.
 /// Verify formatSideways() returns "--> 42\n".
 void test_format_sideways_single_node(void)
 {
-    // BinaryTree* tree = new BinaryTree;
-    // tree->setRoot(42);
-    // std::string sideR = tree->formatSideways();
-    // TEST_ASSERT_EQUAL_STRING("--> 42\n", sideR.c_str());
+    BinaryTree* tree = new BinaryTree;
+    tree->setRoot(42);
+    std::string sideR = tree->formatSideways();
+    TEST_ASSERT_EQUAL_STRING("--> 42\n", sideR.c_str());
 }
 
 /// Build the sample tree.
@@ -50,17 +50,25 @@ void test_format_level_order_levels(void)
     tree->addLeft(leftNode, 3);
     tree->addRight(leftNode, 7);
 
-    std::string result = tree->formatSideways(7);
-    //std::cout << result;
+    std::string result = tree->formatLevelOrder();
 
-    TEST_ASSERT_EQUAL_STRING("--> 42\n", result.c_str());
+    TEST_ASSERT_EQUAL_STRING("10\n5 20\n3 7\n", result.c_str());
 }
 
 /// Build the sample tree.
 /// Verify formatDfs() returns "10 5 3 7 20\n".
 void test_format_dfs_preorder(void)
 {
-    TEST_ASSERT_TRUE_MESSAGE(0, "TODO: Implement this test");
+    BinaryTree* tree = new BinaryTree;
+    tree->setRoot(10);
+    tree->addRight(tree->getRoot(), 20);
+    TreeNode* leftNode = tree->addLeft(tree->getRoot(), 5);
+    tree->addLeft(leftNode, 3);
+    tree->addRight(leftNode, 7);
+
+    std::string result = tree->formatDfs();
+
+    TEST_ASSERT_EQUAL_STRING("10 5 3 7 20\n", result.c_str());
 }
 
 // ============================================================
