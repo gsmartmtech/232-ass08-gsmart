@@ -23,23 +23,32 @@ std::string AUTHOR_AUTHORSHIP = "I acknowledge that I have worked on this assign
 /// Throws std::invalid_argument if indent is negative.
 std::string BinaryTree::formatSideways(int indent) const
 {
-    if (indent > 0) throw std::invalid_argument("ident can not be negative");
-    try 
+    if (indent < 0)
     {
-        std::string strToReturn = std::format("");
-        return strToReturn;
+        throw std::invalid_argument("ident can not be negative");
     }
-    catch (const std::invalid_argument& e)
-    {
-        std::cout << "Error: " << e.what() << '\n';
-    }
+    std::string resultStr = "";
+    this->sidewaysFrom(this->getRoot(), 0, indent, resultStr);
+
+    //std::string strToReturn = std::format("");
+    return resultStr;
 }
 
 /// Recursive helper: right subtree first, then the node, then the left subtree.
 /// A node at depth 'depth' is printed as  (depth * indent spaces) + "--> " + value + "\n".
 void BinaryTree::sidewaysFrom(const TreeNode *node, int depth, int indent, std::string &out)
 {
-    // TODO: implement
+    if (node == nullptr)
+    {
+        return;
+    }
+    sidewaysFrom(node->getRight(), depth+1, indent, out);
+    
+    out += std::format("{}--> {}\n", std::string(depth*indent, ' '), std::to_string(node->getValue()));
+    out.append("->");
+    out.append("\n");
+
+    sidewaysFrom(node->getLeft(), depth+1, indent, out);
 }
 
 /// One line per level, values separated by ONE space. Use std::queue<const TreeNode *>.
