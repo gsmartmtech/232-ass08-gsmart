@@ -135,14 +135,27 @@ std::string BinaryTree::formatDfs() const
 /// + the left subtree + the right subtree. Recursive, preorder.
 void BinaryTree::writeNode(const TreeNode *node, std::ofstream &out)
 {
-    // TODO: implement
+    if (node == nullptr)
+    {
+        std::uint8_t nodeEmpty = 0;
+        out.write(reinterpret_cast<char*>(&nodeEmpty), 1);
+    }
+    else
+    {
+        std::uint8_t addOne = 1;
+        out.write(reinterpret_cast<char*>(&addOne), 1);
+        std::uint32_t valueToAdd = node->value;
+        out.write(reinterpret_cast<char*>(&valueToAdd), sizeof(valueToAdd));
+        writeNode(node->getLeft(), out);
+        writeNode(node->getRight(), out);
+    }
 }
 
 /// Opens the file (std::ios::binary), writes kMagic, the count as std::int32_t, then the body.
 /// Throws TreeFileError if the file cannot be opened or if writing fails (flush, then check the stream).
 void BinaryTree::save(const std::string &filename) const
 {
-    // TODO: implement
+    std::ifstream inputFile(filename, std::ios::binary);
 }
 
 /// Reads ONE position into 'slot'. Check the stream after EVERY read. Reject a marker that is

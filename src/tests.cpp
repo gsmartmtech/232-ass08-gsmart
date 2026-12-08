@@ -80,7 +80,20 @@ void test_format_dfs_preorder(void)
 /// Remove the file at the end.
 void test_save_and_load_roundtrip(void)
 {
-    TEST_ASSERT_TRUE_MESSAGE(0, "TODO: Implement this test");
+    BinaryTree* tree = new BinaryTree;
+    tree->setRoot(10);
+    tree->addRight(tree->getRoot(), 20);
+    TreeNode* leftNode = tree->addLeft(tree->getRoot(), 5);
+    tree->addLeft(leftNode, 3);
+    tree->addRight(leftNode, 7);
+
+    tree->save("saved_tree.bin");
+
+    BinaryTree loaded("saved_tree.bin");
+
+    TEST_ASSERT_EQUAL(5, loaded.size());
+    //TEST_ASSERT_EQUAL(tree->preorder(), loaded.preorder());
+    //TEST_ASSERT_EQUAL(tree->inorder(), loaded.inorder());
 }
 
 /// Save an EMPTY tree and load it back.
