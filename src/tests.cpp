@@ -92,22 +92,52 @@ void test_save_and_load_roundtrip(void)
     BinaryTree loaded("saved_tree.bin");
 
     TEST_ASSERT_EQUAL(5, loaded.size());
-    //TEST_ASSERT_EQUAL(tree->preorder(), loaded.preorder());
-    //TEST_ASSERT_EQUAL(tree->inorder(), loaded.inorder());
+    std::vector<int> treePre = tree->preorder();
+    std::vector<int> loadPre = loaded.preorder();
+    for (int i = 0; i < loaded.size(); i++)
+    {
+        TEST_ASSERT_EQUAL((treePre)[i], (loadPre)[i]);
+    }
+    std::vector<int> treeIn = tree->inorder();
+    std::vector<int> loadIn = loaded.inorder();
+    for (int i = 0; i < loaded.size(); i++)
+    {
+        TEST_ASSERT_EQUAL((treeIn)[i], (loadIn)[i]);
+    }
+    remove("saved_tree.bin");
 }
 
 /// Save an EMPTY tree and load it back.
 /// Verify the loaded tree is empty() and its size() is 0. Remove the file.
 void test_save_and_load_empty_tree(void)
 {
-    TEST_ASSERT_TRUE_MESSAGE(0, "TODO: Implement this test");
+    BinaryTree* empty = new BinaryTree;
+
+    empty->save("saved_tree.bin");
+
+    BinaryTree loaded("saved_tree.bin");
+
+    TEST_ASSERT_TRUE(loaded.empty());
+    TEST_ASSERT_EQUAL(0, loaded.size());
+
+    remove("saved_tree.bin");
 }
 
 /// Try to construct a BinaryTree from a file that does not exist.
 /// Verify that TreeFileError is thrown (use try / catch and a bool flag).
 void test_load_missing_file_throws(void)
 {
-    TEST_ASSERT_TRUE_MESSAGE(0, "TODO: Implement this test");
+    bool failed = false;
+    try
+    {
+        BinaryTree("nofileexists.bin");
+    }
+    catch(const std::exception& e)
+    {
+        failed = true;
+    }
+    
+    TEST_ASSERT_TRUE_MESSAGE(failed, "Did not throw error correctly");
 }
 
 /// Create a file with std::ofstream (binary) that holds the 4 bytes "XXXX", then a std::int32_t 0
@@ -115,5 +145,22 @@ void test_load_missing_file_throws(void)
 /// Verify that TreeFileError is thrown. Remove the file.
 void test_load_wrong_magic_throws(void)
 {
-    TEST_ASSERT_TRUE_MESSAGE(0, "TODO: Implement this test");
+    std::ofstream out("badFile.bin", std::ios::binary);
+    out.write("XXXX", 4);
+    int32_t marker = 0;
+    out.write(reinterpret_cast<char*>(&marker), sizeof(marker));
+
+    bool failed = false;
+    try
+    {
+        BinaryTree("badFile.bin");
+    }
+    catch(const std::exception& e)
+    {
+        failed = true;
+    }
+    
+    TEST_ASSERT_TRUE_MESSAGE(failed, "Did not throw error correctly");
+    out.close();
+    remove("badFile.bin");
 }

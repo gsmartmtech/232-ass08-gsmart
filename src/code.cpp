@@ -155,7 +155,24 @@ void BinaryTree::writeNode(const TreeNode *node, std::ofstream &out)
 /// Throws TreeFileError if the file cannot be opened or if writing fails (flush, then check the stream).
 void BinaryTree::save(const std::string &filename) const
 {
-    std::ifstream inputFile(filename, std::ios::binary);
+    std::ofstream output(filename, std::ios::binary);
+    if (!output)
+    {
+        throw TreeFileError("File can't be opened");
+    }
+    std::uint32_t kMagic = 0x63825363;
+    output.write(reinterpret_cast<char*>(&kMagic), sizeof(kMagic));
+
+    std::uint32_t treeSize = static_cast<std::uint32_t>(this->size());
+    output.write(reinterpret_cast<char*>(&treeSize), sizeof(treeSize));
+
+    writeNode(this->rootPtr, output);
+
+    output.flush();
+    if(!output)
+    {
+        throw TreeFileError("File can't be written to");
+    }
 }
 
 /// Reads ONE position into 'slot'. Check the stream after EVERY read. Reject a marker that is
@@ -164,7 +181,39 @@ void BinaryTree::save(const std::string &filename) const
 void BinaryTree::readNode(std::ifstream &in, TreeNode *parentPtr, TreeNode *&slot,
                           std::int32_t &nodesRead, std::int32_t expectedCount)
 {
-    // TODO: implement
+    std::uint8_t marker;
+    in.read(reinterpret_cast<char*>(&marker), sizeof(marker));
+    if (!in)
+    {
+        throw TreeFileError("File can not be read");
+    }
+    if (marker == 0)
+    {
+        slot = nullptr;
+        return;
+    }
+    if (marker != 1)
+    {
+        throw TreeFileError("Marker was not 0 or 1");
+    }
+    // have to retrieve value before to not cause segmentation fault
+    std::uint32_t value;
+    in.read(reinterpret_cast<char*>(&value), sizeof(value));
+    if (!in)
+    {
+        throw TreeFileError("Value could not be found");
+    }
+
+    slot = new TreeNode(value);
+    nodesRead += 1;
+    if (nodesRead > expectedCount)
+    {
+        throw TreeFileError("More nodes than expected in file");
+    }
+    readNode(in, slot, slot->leftPtr, nodesRead, expectedCount);
+    readNode(in, slot, slot->rightPtr, nodesRead, expectedCount);
+
+    slot->parentPtr = parentPtr;
 }
 
 /// Restoring constructor. Open the file, check the magic and the count, read the body with
@@ -172,6 +221,52 @@ void BinaryTree::readNode(std::ifstream &in, TreeNode *parentPtr, TreeNode *&slo
 /// A half-built tree must be destroyed (try / catch (...) { destroy(newRoot); throw; }).
 BinaryTree::BinaryTree(const std::string &filename) : rootPtr(nullptr), count(0)
 {
-    // TODO: implement
+    std::ifstream in(filename, std::ios::binary);
+    if (!in)
+    {
+        throw TreeFileError("File can't be opened");
+    }
+
+    // check magic
+    std::uint32_t magic = 0;
+    in.read(reinterpret_cast<char*>(&magic), sizeof(magic));
+    if (!in)
+    {
+        throw TreeFileError("File is too short");
+    }
+
+    std::uint32_t expectedMagic = 0x63825363;
+    if (magic != expectedMagic)
+    {
+        throw TreeFileError("Magic Number is not correct");
+    }
+    
+    // check count
+    std::uint32_t fileCount = 0;
+    in.read(reinterpret_cast<char*>(&fileCount), sizeof(fileCount));
+    if (!in)
+    {
+        throw TreeFileError("Node count is not included");
+    }
+    std::int32_t nodesRead = 0;
+
+    try
+    {   
+        readNode(in, nullptr, rootPtr, nodesRead, fileCount);
+        if (fileCount != nodesRead)
+        {
+            throw TreeFileError("File has an incorrect number of nodes");
+        }
+        else
+        {
+            count = fileCount;
+        }
+    }
+    catch(const std::exception& e)
+    {
+        destroy(rootPtr);
+        throw;
+    }
+
 }
 // ===== END PART 2 (do not remove this marker) =====
