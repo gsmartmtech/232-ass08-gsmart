@@ -160,7 +160,8 @@ void BinaryTree::save(const std::string &filename) const
     {
         throw TreeFileError(filename);
     }
-    std::int32_t kMagic = 0x63825363;
+
+    std::int32_t kMagic = std::atoi("BTR1");
     output.write(reinterpret_cast<char*>(&kMagic), sizeof(kMagic));
 
     std::int32_t treeSize = static_cast<std::int32_t>(this->size());
@@ -235,7 +236,7 @@ BinaryTree::BinaryTree(const std::string &filename) : rootPtr(nullptr), count(0)
         throw TreeFileError("File is too short");
     }
 
-    std::int32_t expectedMagic = 0x63825363;
+    std::int32_t expectedMagic = std::atoi("BTR1");
     if (magic != expectedMagic)
     {
         throw TreeFileError("Magic Number is not correct");
