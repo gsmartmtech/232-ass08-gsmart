@@ -137,14 +137,14 @@ void BinaryTree::writeNode(const TreeNode *node, std::ofstream &out)
 {
     if (node == nullptr)
     {
-        std::uint8_t nodeEmpty = 0;
+        std::int8_t nodeEmpty = 0;
         out.write(reinterpret_cast<char*>(&nodeEmpty), 1);
     }
     else
     {
-        std::uint8_t addOne = 1;
+        std::int8_t addOne = 1;
         out.write(reinterpret_cast<char*>(&addOne), 1);
-        std::uint32_t valueToAdd = node->value;
+        std::int32_t valueToAdd = node->value;
         out.write(reinterpret_cast<char*>(&valueToAdd), sizeof(valueToAdd));
         writeNode(node->getLeft(), out);
         writeNode(node->getRight(), out);
@@ -160,10 +160,10 @@ void BinaryTree::save(const std::string &filename) const
     {
         throw TreeFileError(filename);
     }
-    std::uint32_t kMagic = 0x63825363;
+    std::int32_t kMagic = 0x63825363;
     output.write(reinterpret_cast<char*>(&kMagic), sizeof(kMagic));
 
-    std::uint32_t treeSize = static_cast<std::uint32_t>(this->size());
+    std::int32_t treeSize = static_cast<std::int32_t>(this->size());
     output.write(reinterpret_cast<char*>(&treeSize), sizeof(treeSize));
 
     writeNode(this->rootPtr, output);
@@ -181,7 +181,7 @@ void BinaryTree::save(const std::string &filename) const
 void BinaryTree::readNode(std::ifstream &in, TreeNode *parentPtr, TreeNode *&slot,
                           std::int32_t &nodesRead, std::int32_t expectedCount)
 {
-    std::uint8_t marker;
+    std::int8_t marker;
     in.read(reinterpret_cast<char*>(&marker), sizeof(marker));
     if (!in)
     {
@@ -197,7 +197,7 @@ void BinaryTree::readNode(std::ifstream &in, TreeNode *parentPtr, TreeNode *&slo
         throw TreeFileError("Marker was not 0 or 1");
     }
     // have to retrieve value before to not cause segmentation fault
-    std::uint32_t value;
+    std::int32_t value;
     in.read(reinterpret_cast<char*>(&value), sizeof(value));
     if (!in)
     {
@@ -228,21 +228,21 @@ BinaryTree::BinaryTree(const std::string &filename) : rootPtr(nullptr), count(0)
     }
 
     // check magic
-    std::uint32_t magic = 0;
+    std::int32_t magic = 0;
     in.read(reinterpret_cast<char*>(&magic), sizeof(magic));
     if (!in)
     {
         throw TreeFileError("File is too short");
     }
 
-    std::uint32_t expectedMagic = 0x63825363;
+    std::int32_t expectedMagic = 0x63825363;
     if (magic != expectedMagic)
     {
         throw TreeFileError("Magic Number is not correct");
     }
     
     // check count
-    std::uint32_t fileCount = 0;
+    std::int32_t fileCount = 0;
     in.read(reinterpret_cast<char*>(&fileCount), sizeof(fileCount));
     if (!in)
     {
