@@ -158,7 +158,7 @@ void BinaryTree::save(const std::string &filename) const
     std::ofstream output(filename, std::ios::binary);
     if (!output)
     {
-        throw TreeFileError("File can't be opened");
+        throw TreeFileError(filename);
     }
     std::uint32_t kMagic = 0x63825363;
     output.write(reinterpret_cast<char*>(&kMagic), sizeof(kMagic));
@@ -224,7 +224,7 @@ BinaryTree::BinaryTree(const std::string &filename) : rootPtr(nullptr), count(0)
     std::ifstream in(filename, std::ios::binary);
     if (!in)
     {
-        throw TreeFileError("File can't be opened");
+        throw TreeFileError(filename);
     }
 
     // check magic
